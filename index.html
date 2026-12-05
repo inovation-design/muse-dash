@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Your Muse Dash</title>
+    <style>
+      :root{
+        --ink:#1d211a; --muted:#5d6457; --paper:#f3f2ec; --card:#fff;
+        --line:#e6e5dc; --hairline:#eeede6; --blue:#2f55e6; --yellow:#f8e27a;
+        --allclear:#e1ebd0; --chip:#e8e7dc; --cross:#e3e8d1; --score:#303b2c;
+        --btnline:#dcdbd0;
+        --t-blue-bg:#e8edff; --t-blue:#3557c9;
+        --t-green-bg:#e6efd5; --t-green:#4b6827;
+        --t-peach-bg:#fdeadd; --t-peach:#b0562a;
+        --t-purple-bg:#efe8fd; --t-purple:#6a47b6;
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; background:var(--paper); color:var(--ink);
+        font-family:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size:15px; line-height:1.5;
+      }
+      button{ font:inherit; color:inherit; background:none; border:none; cursor:pointer; padding:0; }
+      button, [role="button"], input:not([type="checkbox"]){ min-height:2rem; }
+      :focus-visible{ outline:2px solid var(--blue); outline-offset:2px; border-radius:6px; }
+      .wrap{ max-width:1320px; margin:0 auto; padding:0 28px 56px; }
+
+      /* Top bar */
+      .topbar{ display:flex; justify-content:flex-end; padding:20px 0 6px; }
+      .btn{
+        display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 18px;
+        background:var(--card); border:1px solid var(--btnline); border-radius:999px;
+        font-size:14.5px; font-weight:600; color:var(--ink); white-space:nowrap;
+      }
+      .btn:hover{ border-color:var(--ink); }
+      .btn svg{ width:20px; height:20px; flex:none; }
+      .btn.primary{ background:var(--blue); border-color:var(--blue); color:#fff; }
+      .btn.primary:hover{ border-color:var(--blue); filter:brightness(1.07); }
+      .btn.ink{ background:var(--ink); border-color:var(--ink); color:#fff; }
+      .btn.ink:hover{ filter:brightness(1.15); }
+
+      /* Intro */
+      .intro{ padding:26px 0 34px; }
+      .dateline{ font-size:15px; font-weight:600; color:var(--muted); margin:0 0 10px; }
+      h1{
+        margin:0; font-size:clamp(40px, 6.4vw, 80px); font-weight:700;
+        letter-spacing:-0.045em; line-height:0.98;
+      }
+      .tagline{ margin:14px 0 0; font-size:19px; color:var(--ink); }
+      .updated{ margin:12px 0 0; display:flex; align-items:center; gap:7px; font-size:14px; color:var(--muted); }
+      .updated svg{ width:17px; height:17px; }
+
+      /* Layout */
+      .layout{ display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:28px; align-items:start; }
+      .layout.no-rail{ grid-template-columns:minmax(0,1fr); }
+      .rail{ display:flex; flex-direction:column; gap:20px; min-width:0; }
+
+      h2.section{ margin:0; font-size:28px; font-weight:700; letter-spacing:-0.02em; line-height:1.15; }
+      .tracking{ margin:6px 0 0; color:var(--muted); font-size:15px; }
+
+      /* Banner */
+      .banner{
+        margin-top:22px; border-radius:26px; padding:22px 24px;
+        display:flex; align-items:center; gap:18px;
+      }
+      .banner.attention{ background:var(--yellow); }
+      .banner.clear{ background:var(--allclear); }
+      .banner-icon{
+        width:50px; height:50px; flex:none; border-radius:50%; background:var(--ink);
+        display:flex; align-items:center; justify-content:center;
+      }
+      .banner-icon svg{ width:26px; height:26px; }
+      .banner-text{ flex:1; min-width:0; }
+      .banner-head{ margin:0; font-size:21px; font-weight:700; line-height:1.25; }
+      .banner-sub{
+        margin:3px 0 0; font-size:14.5px; color:#3c3a20;
+        display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+      }
+      .banner.clear .banner-sub{ color:#3d4a2e; }
+      .banner .btn{ flex:none; }
+      .banner .btn svg{ width:17px; height:17px; }
+
+      /* Filters */
+      .filters{ margin-top:22px; display:flex; align-items:center; gap:10px; }
+      .pills{ display:flex; gap:8px; flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; padding:2px; margin:-2px; }
+      .pills::-webkit-scrollbar{ display:none; }
+      .pill{
+        display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 15px; flex:none;
+        border-radius:999px; background:transparent; border:1px solid var(--btnline);
+        font-size:14.5px; font-weight:600; color:var(--ink);
+      }
+      .pill:hover{ border-color:var(--ink); }
+      .pill[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:#fff; }
+      .pill .count{ font-size:12.5px; font-weight:700; opacity:0.65; }
+      .pill.needs[aria-pressed="true"]{ background:var(--yellow); border-color:var(--yellow); color:#4d4718; }
+      .search-btn{
+        width:42px; height:42px; flex:none; border-radius:50%; background:var(--card);
+        border:1px solid var(--btnline); display:flex; align-items:center; justify-content:center;
+      }
+      .search-btn:hover{ border-color:var(--ink); }
+      .search-btn svg{ width:20px; height:20px; }
+      .search-field{
+        display:none; flex:1; min-width:0; position:relative; align-items:center;
+      }
+      .search-field.open{ display:flex; }
+      .search-field input{
+        width:100%; height:42px; border-radius:999px; border:1px solid var(--btnline);
+        background:var(--card); padding:0 48px 0 18px; font:inherit; font-size:14.5px; color:var(--ink);
+      }
+      .search-field input:focus{ outline:none; border-color:var(--ink); }
+      .search-close{
+        position:absolute; right:5px; top:50%; transform:translateY(-50%);
+        width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      }
+      .search-close:hover{ background:var(--paper); }
+      .search-close svg{ width:18px; height:18px; }
+      .filters.searching .pills, .filters.searching .search-btn{ display:none; }
+
+      /* Groups */
+      .groups{ margin-top:20px; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px; }
+      .layout.no-rail .groups{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+      .group-card{ background:var(--card); border-radius:26px; padding:22px 22px 10px; min-width:0; }
+      .group-head{ display:flex; align-items:center; gap:13px; padding-bottom:8px; }
+      .icon-square{
+        width:44px; height:44px; flex:none; border-radius:14px;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .icon-square svg{ width:23px; height:23px; }
+      .tint-blue{ background:var(--t-blue-bg); color:var(--t-blue); }
+      .tint-green{ background:var(--t-green-bg); color:var(--t-green); }
+      .tint-peach{ background:var(--t-peach-bg); color:var(--t-peach); }
+      .tint-purple{ background:var(--t-purple-bg); color:var(--t-purple); }
+      .group-name{ font-size:21px; font-weight:700; letter-spacing:-0.015em; flex:1; min-width:0; }
+      .group-count{
+        font-size:13px; font-weight:700; padding:3px 10px; border-radius:999px; flex:none;
+      }
+      .row{
+        display:block; width:100%; text-align:left; padding:13px 6px 13px 2px; position:relative;
+        border-top:1px solid var(--hairline); border-radius:6px;
+      }
+      .row-title{
+        font-size:16.5px; font-weight:650; line-height:1.35; padding-right:22px;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      .row-summary{
+        margin-top:2px; font-size:14.5px; color:var(--muted); padding-right:22px;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      .row-meta{ margin-top:9px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .row-date{ font-size:13.5px; color:var(--muted); flex:none; }
+      .row .chev{
+        position:absolute; right:2px; top:16px; width:18px; height:18px; color:var(--muted);
+        opacity:0; transition:opacity 150ms ease;
+      }
+      .row:hover .chev{ opacity:1; }
+      .group-note{ padding:10px 2px 12px; font-size:13.5px; color:var(--muted); border-top:1px solid var(--hairline); }
+
+      /* Status pills */
+      .status{
+        display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 11px;
+        border-radius:999px; font-size:13px; font-weight:650; flex:none;
+      }
+      .status svg{ width:14px; height:14px; }
+      .st-needs_you{ background:#f8e27a; color:#4d4718; }
+      .st-working{ background:#e2e9ff; color:#2a48b3; }
+      .st-watching{ background:#e4edd3; color:#43602a; }
+      .st-waiting{ background:#eee6fb; color:#5c3da6; }
+
+      /* Glance chips */
+      .glance{ margin-top:22px; }
+      .glance h3{ margin:0 0 10px; font-size:19px; font-weight:700; }
+      .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+      .chip{
+        background:var(--chip); border-radius:999px; padding:8px 14px;
+        font-size:13.5px; font-weight:600;
+      }
+
+      /* Empty state */
+      .empty{
+        margin-top:20px; background:var(--card); border-radius:26px; padding:38px 24px;
+        text-align:center;
+      }
+      .empty p{ margin:0 0 16px; font-size:17px; font-weight:650; }
+
+      /* Rail cards */
+      .rail-card{ background:var(--card); border-radius:26px; padding:20px; min-width:0; }
+      .rail-card h3{ margin:0 0 12px; font-size:19px; font-weight:700; letter-spacing:-0.01em; }
+      .rail-note{ margin:0; color:var(--muted); font-size:14px; }
+      .fy-card{ display:block; width:100%; text-align:left; padding:12px 0; border-top:1px solid var(--hairline); }
+      .fy-card:first-of-type{ border-top:none; padding-top:2px; }
+      .fy-title{ font-size:16px; font-weight:650; line-height:1.35; }
+      .fy-sum{ margin-top:2px; font-size:14px; color:var(--muted); }
+      .fy-src{ margin-top:6px; font-size:12.5px; color:var(--muted); }
+      .event-today{ display:flex; gap:12px; padding:9px 0; }
+      .event-line{ width:3px; border-radius:2px; background:var(--blue); flex:none; }
+      .event-time{ font-size:13px; font-weight:700; color:var(--blue); }
+      .event-title{ font-size:15px; font-weight:650; }
+      .event-detail{ font-size:13.5px; color:var(--muted); }
+      .event-later{ display:flex; gap:12px; align-items:center; padding:9px 0; border-top:1px solid var(--hairline); }
+      .date-tile{
+        width:48px; height:52px; flex:none; border-radius:12px; background:var(--paper);
+        display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1;
+      }
+      .date-tile .mon{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+      .date-tile .day{ font-size:19px; font-weight:700; }
+      .shared-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--hairline); font-size:14.5px; font-weight:600; }
+      .shared-row:first-of-type{ border-top:none; }
+      .shared-row svg{ width:19px; height:19px; color:var(--muted); flex:none; }
+
+      /* Crossword preview */
+      .pause-card{ background:var(--cross); }
+      .cross-preview{
+        background:#fff; border-radius:14px; padding:10px; width:132px; margin:4px auto 14px;
+        transform:rotate(-3deg);
+      }
+      .cross-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:2px; }
+      .cross-cell{
+        aspect-ratio:1; background:var(--paper); border-radius:4px; position:relative;
+      }
+      .cross-cell .num{
+        position:absolute; top:2px; left:4px; font-size:9px; font-weight:700; color:var(--muted); line-height:1;
+      }
+      .pause-meta{ text-align:center; margin:0 0 12px; font-size:14px; font-weight:600; }
+      .pause-card .btn{ width:100%; justify-content:center; }
+
+      /* Footer */
+      footer{
+        margin-top:48px; padding-top:20px; border-top:1px solid var(--line);
+        display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+        font-size:13.5px; color:var(--muted);
+      }
+
+      /* Dialog */
+      .overlay{
+        position:fixed; inset:0; z-index:50; display:none; align-items:flex-end; justify-content:center;
+        background:rgba(29,33,26,0.42); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+      }
+      .overlay.open{ display:flex; }
+      .dialog{
+        background:var(--card); width:100%; max-width:560px; max-height:88vh; overflow-y:auto;
+        border-radius:28px 28px 0 0; padding:26px 26px 30px; position:relative;
+        animation:rise 200ms ease;
+      }
+      @keyframes rise{ from{ transform:translateY(18px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
+      .dialog-close{
+        position:absolute; top:16px; right:16px; width:38px; height:38px; border-radius:50%;
+        background:var(--paper); display:flex; align-items:center; justify-content:center;
+      }
+      .dialog-close svg{ width:19px; height:19px; }
+      .dialog-label{ font-size:13.5px; font-weight:650; color:var(--muted); margin:0 0 6px; }
+      .dialog-title{ margin:0 34px 8px 0; font-size:30px; font-weight:700; letter-spacing:-0.025em; line-height:1.12; }
+      .dialog-summary{ margin:0 0 14px; font-size:15.5px; color:var(--muted); }
+      .dialog-meta{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+      .dialog-meta .d-date{ font-size:14px; color:var(--muted); font-weight:600; }
+      .dialog h4{ margin:20px 0 6px; font-size:15px; font-weight:700; }
+      .dialog p.body{ margin:0; font-size:15px; }
+      .dialog a{ color:var(--blue); }
+      .continue-box{
+        margin-top:22px; background:var(--paper); border-radius:18px; padding:16px;
+      }
+      .continue-box h4{ margin:0 0 10px; }
+      .continue-box textarea{
+        width:100%; border:1px solid var(--btnline); border-radius:12px; background:#fff;
+        font:inherit; font-size:14.5px; padding:11px 12px; resize:vertical; min-height:64px; color:var(--ink);
+      }
+      .continue-box .btn{ margin-top:12px; }
+      .continue-hint{ margin:10px 0 0; font-size:13px; color:var(--muted); }
+
+      /* Crossword dialog */
+      .cw-wrap{ display:flex; flex-direction:column; gap:18px; }
+      .cw-board{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:3px; max-width:340px; margin:0 auto; width:100%; }
+      .cw-cell{ position:relative; aspect-ratio:1; background:var(--paper); border-radius:8px; }
+      .cw-cell.hl{ background:#f3ecc9; }
+      .cw-cell .num{ position:absolute; top:4px; left:6px; font-size:11px; font-weight:700; color:var(--muted); z-index:1; }
+      .cw-cell input{
+        width:100%; height:100%; border:none; background:transparent; text-align:center;
+        font:inherit; font-size:24px; font-weight:700; text-transform:uppercase; color:var(--ink);
+        border-radius:8px; padding:0;
+      }
+      .cw-cell input:focus{ outline:2px solid var(--blue); outline-offset:-2px; }
+      .cw-cell.wrong input{ color:#b3352c; }
+      .cw-cell.wrong{ background:#fbe9e7; }
+      .cw-clues{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+      .cw-clues h5{ margin:0 0 8px; font-size:14px; font-weight:700; }
+      .clue{
+        display:block; width:100%; text-align:left; padding:8px 10px; border-radius:10px;
+        font-size:14px; line-height:1.4;
+      }
+      .clue:hover{ background:var(--paper); }
+      .clue.active{ background:#f3ecc9; }
+      .clue b{ margin-right:6px; }
+      .cw-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+      .cw-msg{ margin:0; font-size:14.5px; font-weight:650; min-height:22px; }
+
+      /* Customize dialog */
+      .cust-label{ font-size:13.5px; font-weight:650; color:var(--muted); margin:0 0 6px; }
+      .seg{ display:flex; background:var(--paper); border-radius:999px; padding:4px; gap:4px; margin:6px 0 4px; }
+      .seg button{
+        flex:1; height:38px; border-radius:999px; font-size:14.5px; font-weight:600;
+      }
+      .seg button[aria-pressed="true"]{ background:var(--card); box-shadow:0 0 0 1px var(--btnline); }
+      .switch-row{
+        display:flex; align-items:center; justify-content:space-between; gap:14px;
+        padding:13px 0; border-top:1px solid var(--hairline); font-size:15px; font-weight:600;
+        cursor:pointer; min-height:48px;
+      }
+      .switch-row input{ position:absolute; opacity:0; width:1px; height:1px; }
+      .switch{
+        width:48px; height:28px; flex:none; border-radius:999px; background:#d8d7cb; position:relative;
+        transition:background 150ms ease;
+      }
+      .switch::after{
+        content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%;
+        background:#fff; transition:left 150ms ease;
+      }
+      .switch-row input:checked + .switch{ background:var(--blue); }
+      .switch-row input:checked + .switch::after{ left:23px; }
+      .switch-row input:focus-visible + .switch{ outline:2px solid var(--blue); outline-offset:2px; }
+      .cust-actions{ display:flex; gap:10px; margin-top:22px; }
+      .cust-actions .spacer{ flex:1; }
+
+      /* Compact layout */
+      body.compact .group-card{ padding:16px 18px 6px; }
+      body.compact .row{ padding:9px 6px 9px 2px; }
+      body.compact .rail-card{ padding:16px; }
+      body.compact .banner{ padding:16px 18px; }
+      body.compact .intro{ padding:16px 0 22px; }
+
+      /* Toast */
+      .toast{
+        position:fixed; left:50%; bottom:26px; transform:translate(-50%, 16px); z-index:80;
+        background:var(--ink); color:#fff; font-size:14px; font-weight:600;
+        padding:12px 20px; border-radius:999px; opacity:0; pointer-events:none;
+        transition:opacity 180ms ease, transform 180ms ease; max-width:calc(100vw - 32px); text-align:center;
+      }
+      .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+      .error-box{
+        margin-top:30px; background:var(--card); border-radius:26px; padding:34px 26px;
+        font-size:16px; font-weight:600; text-align:center;
+      }
+
+      /* Responsive */
+      @media (min-width:1200px){
+        .overlay{ align-items:center; padding:24px; }
+        .dialog{ border-radius:28px; }
+      }
+      @media (min-width:700px) and (max-width:1199px){
+        .layout{ grid-template-columns:minmax(0,1fr) 240px; gap:22px; }
+        .groups{ grid-template-columns:minmax(0,1fr); }
+        .layout.no-rail .groups{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+        .overlay{ align-items:center; padding:24px; }
+        .dialog{ border-radius:28px; }
+      }
+      @media (max-width:699px){
+        .wrap{ padding:0 16px 44px; }
+        h1{ font-size:clamp(38px, 11.5vw, 52px); }
+        .tagline{ font-size:17px; }
+        h2.section{ font-size:25px; }
+        .layout{ grid-template-columns:minmax(0,1fr); }
+        .groups, .layout.no-rail .groups{ grid-template-columns:minmax(0,1fr); }
+        .banner{ border-radius:22px; flex-wrap:wrap; padding:18px; gap:14px; }
+        .banner-icon{ width:40px; height:40px; }
+        .banner-icon svg{ width:21px; height:21px; }
+        .banner-head{ font-size:18px; }
+        .banner .btn{ width:100%; justify-content:center; }
+        .group-name{ font-size:20px; }
+        .row-title{ font-size:16px; }
+        .row .chev{ opacity:1; }
+        .dialog-title{ font-size:26px; }
+        .dialog{ padding:22px 18px 26px; }
+        .cw-clues{ grid-template-columns:1fr; }
+        .topbar .btn .btn-text{ display:none; }
+        .topbar .btn{ width:42px; padding:0; justify-content:center; }
+        footer{ flex-direction:column; gap:4px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        *, *::before, *::after{ animation:none !important; transition:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="app" hidden>
+      <div class="topbar">
+        <button class="btn" id="customizeBtn" type="button"></button>
+      </div>
+      <header class="intro">
+        <p class="dateline" id="dateLine"></p>
+        <h1 id="pageTitle"></h1>
+        <p class="tagline">everything your Muse is doing for you today</p>
+        <p class="updated" id="updatedLine"></p>
+      </header>
+      <div class="layout" id="layout">
+        <main id="mainCol">
+          <h2 class="section">Here&rsquo;s what I&rsquo;m doing</h2>
+          <p class="tracking" id="trackingLine"></p>
+          <div id="bannerSlot"></div>
+          <div class="filters" id="filtersBar">
+            <div class="pills" id="pills" role="group" aria-label="Filter items"></div>
+            <div class="search-field" id="searchField">
+              <input type="search" id="searchInput" placeholder="Find something I&rsquo;m tracking&hellip;" aria-label="Search tracked items" />
+              <button class="search-close" id="searchClose" type="button" aria-label="Close search"></button>
+            </div>
+            <button class="search-btn" id="searchBtn" type="button" aria-label="Search"></button>
+          </div>
+          <div class="groups" id="groups"></div>
+          <div class="empty" id="emptyState" hidden>
+            <p>Nothing in this view.</p>
+            <button class="btn" id="showAllBtn" type="button">Show everything</button>
+          </div>
+          <section class="glance" id="glance" hidden>
+            <h3>Today at a glance</h3>
+            <div class="chips" id="glanceChips"></div>
+          </section>
+        </main>
+        <aside class="rail" id="rail"></aside>
+      </div>
+      <footer>
+        <span id="footerLeft"></span>
+        <span>A snapshot of your day &middot; Updates when Muse republishes</span>
+      </footer>
+    </div>
+    <div class="wrap" id="errorWrap" hidden>
+      <div class="error-box">This dashboard snapshot could not be read. Ask Muse to rebuild it from valid dashboard data.</div>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="dialog" role="dialog" aria-modal="true" id="dialogBox">
+        <button class="dialog-close" id="dialogClose" type="button" aria-label="Close"></button>
+        <div id="dialogContent"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script type="application/json" id="dash-data">
+{
+  "profile": { "firstName": "" },
+  "dateLine": "Saturday, December 5",
+  "updatedAt": "Dec 5, 5:47 PM JST",
+  "groups": [
+    { "area": "School", "tint": "blue", "items": [
+      { "id": "hw-dec7", "title": "12月7日締切の課題 5件", "summary": "国語・理科・社会・数学・英語の課題。Dec 5 に課題ボードへ4件追加した", "status": "needs_you", "date": "Dec 7", "detail": "Dec 7 締切の課題が5件あります。国語の期末考査やり直しと、Dec 5 に追加した生物のやり直し、地理のノート、数学、英語のワークです。締切から逆算した開始時刻のプランは、かかる時間がまだ分からないため未確定です。", "request": "12月7日締切の課題5件について、締切から逆算して開始時刻を計算して", "source": null },
+      { "id": "hw-dec14", "title": "国語「基礎現代文」", "summary": "Dec 14 締切。Dec 7 の課題が終わってから取りかかる課題", "status": "watching", "date": "Dec 14", "detail": "国語「基礎現代文」は Dec 14 締切で課題ボードに登録されています。Dec 7 締切の5件が終わってから取りかかる想定です。", "request": "国語「基礎現代文」の開始時刻を計算して", "source": null }
+    ]},
+    { "area": "Projects", "tint": "green", "items": [
+      { "id": "game-market", "title": "ゲーム開発プロジェクト", "summary": "市場システムの実装中。実装前の方針確認への回答が済んでいる", "status": "working", "date": "Dec 5", "detail": "開発中のゲームの市場・需要・販売システムについて、実装前の方針確認に Dec 5 に回答しました。現在はその方針で実装が進んでいます。", "request": "ゲーム開発プロジェクトの進み具合を確認して", "source": null }
+    ]}
+  ],
+  "agenda": { "today": [], "later": [] },
+  "basics": [],
+  "modules": { "forYou": false, "comingUp": true, "todayAtAGlance": false, "shared": false, "smallPause": true },
+  "shared": [],
+  "crossword": {
+    "grid": ["SPAM", "PAGE", "AGES", "MESS"],
+    "across": [ { "n": 1, "clue": "Junk mail" }, { "n": 2, "clue": "One side of a book" }, { "n": 3, "clue": "Gets older" }, { "n": 4, "clue": "An untidy state" } ],
+    "down": [ { "n": 1, "clue": "Junk mail" }, { "n": 2, "clue": "One side of a book" }, { "n": 3, "clue": "Gets older" }, { "n": 4, "clue": "A muddle" } ]
+  }
+}
+    </script>
+    <script>
+(function(){
+  "use strict";
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function safeUrl(u){
+    return (typeof u === "string" && /^https:\/\//i.test(u)) ? u : null;
+  }
+  var store = {
+    get: function(k){ try { var v = window.localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } },
+    set: function(k,v){ try { window.localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+    del: function(k){ try { window.localStorage.removeItem(k); } catch(e){} }
+  };
+
+  /* Line icons, 24 viewBox, stroke 1.65, no fill */
+  function icon(paths, color){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="' + (color || "currentColor") +
+      '" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  }
+  var I = {
+    sliders: icon('<line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2"/>'),
+    clock: icon('<circle cx="12" cy="12" r="8.5"/><polyline points="12 7.5 12 12 15 14"/>'),
+    search: icon('<circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="20.5" y2="20.5"/>'),
+    close: icon('<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>'),
+    chevR: icon('<polyline points="9.5 5.5 15.5 12 9.5 18.5"/>'),
+    arrowR: icon('<line x1="4.5" y1="12" x2="19" y2="12"/><polyline points="13.5 6 19 12 13.5 18"/>'),
+    exclYellow: icon('<line x1="12" y1="7" x2="12" y2="13.5"/><circle cx="12" cy="16.8" r="0.4" fill="#f8e27a"/>', '#f8e27a'),
+    checkGreen: icon('<polyline points="5.5 12.5 10 17 18.5 7.5"/>', '#4b6827'),
+    book: icon('<path d="M5 4.5 C7.5 3.4 10 3.4 12 5 C14 3.4 16.5 3.4 19 4.5 V19 C16.5 17.9 14 17.9 12 19.5 C10 17.9 7.5 17.9 5 19 Z"/><line x1="12" y1="5" x2="12" y2="19.5"/>'),
+    shield: icon('<path d="M12 3.5 L19 6 V11.5 C19 16 16 19 12 20.5 C8 19 5 16 5 11.5 V6 Z"/><polyline points="9 11.8 11.2 14 15.2 9.8"/>'),
+    layers: icon('<polyline points="12 3.5 21 8 12 12.5 3 8 12 3.5"/><polyline points="3.5 12.5 12 16.8 20.5 12.5"/><polyline points="3.5 16.5 12 20.8 20.5 16.5"/>'),
+    mail: icon('<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><polyline points="4 7 12 12.5 20 7"/>'),
+    box: icon('<rect x="4" y="4" width="16" height="16" rx="3"/>'),
+    eye: icon('<path d="M2.8 12 C5 6.8 8.6 4.5 12 4.5 C15.4 4.5 19 6.8 21.2 12 C19 17.2 15.4 19.5 12 19.5 C8.6 19.5 5 17.2 2.8 12 Z"/><circle cx="12" cy="12" r="3"/>'),
+    arc: icon('<path d="M19.5 12 a7.5 7.5 0 1 1 -2.2 -5.3"/>'),
+    alertSm: icon('<circle cx="12" cy="12" r="8.5"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.2" r="0.4" fill="currentColor"/>'),
+    users: icon('<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5 C4.2 16.2 6.3 14.5 9 14.5 C11.7 14.5 13.8 16.2 14.5 19.5"/><path d="M15.5 5.8 a3.2 3.2 0 0 1 0 5.9"/><path d="M17.2 14.9 c1.9 0.6 3 2 3.4 4.6"/>')
+  };
+  var AREA_ICONS = { "School": I.book, "Projects": I.layers };
+  var STATUS = {
+    needs_you: { label: "Needs you", cls: "st-needs_you", icon: I.alertSm },
+    working:   { label: "In progress", cls: "st-working", icon: I.arc },
+    watching:  { label: "Watching", cls: "st-watching", icon: I.eye },
+    waiting:   { label: "Waiting", cls: "st-waiting", icon: I.clock }
+  };
+  var FILTER_ORDER = ["all", "needs_you", "working", "watching", "waiting"];
+
+  var data;
+  try {
+    data = JSON.parse(document.getElementById("dash-data").textContent);
+    if (!data || !data.profile || !Array.isArray(data.groups)) throw new Error("bad data");
+  } catch(e) {
+    document.getElementById("errorWrap").hidden = false;
+    return;
+  }
+
+  var firstName = data.profile.firstName || "";
+  var allItems = [];
+  data.groups.forEach(function(g){
+    (g.items || []).forEach(function(it){ allItems.push({ group: g, item: it }); });
+  });
+
+  /* Preferences: layout + module visibility. Defaults come from the data block. */
+  var defaultPrefs = {
+    layout: "comfortable",
+    modules: {
+      forYou: !!(data.modules && data.modules.forYou),
+      comingUp: !!(data.modules && data.modules.comingUp),
+      todayAtAGlance: !!(data.modules && data.modules.todayAtAGlance),
+      shared: !!(data.modules && data.modules.shared),
+      smallPause: !!(data.modules && data.modules.smallPause)
+    }
+  };
+  var prefs = store.get("museDashPrefs");
+  if (!prefs || typeof prefs !== "object" || !prefs.modules) prefs = JSON.parse(JSON.stringify(defaultPrefs));
+  ["forYou","comingUp","todayAtAGlance","shared","smallPause"].forEach(function(k){
+    if (typeof prefs.modules[k] !== "boolean") prefs.modules[k] = defaultPrefs.modules[k];
+  });
+  if (prefs.layout !== "compact") prefs.layout = "comfortable";
+
+  var state = { filter: "all", query: "" };
+  var itemById = {};
+  allItems.forEach(function(e){ itemById[e.item.id] = e; });
+
+  var $ = function(id){ return document.getElementById(id); };
+  var app = $("app");
+  app.hidden = false;
+
+  /* Static chrome */
+  $("customizeBtn").innerHTML = I.sliders + '<span class="btn-text">Customize</span>';
+  $("searchBtn").innerHTML = I.search;
+  $("searchClose").innerHTML = I.close;
+  $("dialogClose").innerHTML = I.close;
+  $("dateLine").textContent = data.dateLine || "";
+  $("pageTitle").textContent = firstName ? firstName + "'s Muse Dash" : "Your Muse Dash";
+  document.title = $("pageTitle").textContent;
+  $("updatedLine").innerHTML = I.clock + "<span>Updated " + esc(data.updatedAt || "") + "</span>";
+  $("footerLeft").textContent = firstName ? "Built for " + firstName : "Built for you";
+  $("trackingLine").textContent = allItems.length + (allItems.length === 1 ? " thing I'm keeping track of for you." : " things I'm keeping track of for you.");
+
+  function statusPill(st){
+    var m = STATUS[st]; if (!m) return "";
+    return '<span class="status ' + m.cls + '">' + m.icon + esc(m.label) + "</span>";
+  }
+
+  /* Banner */
+  function renderBanner(){
+    var needs = allItems.filter(function(e){ return e.item.status === "needs_you"; });
+    var slot = $("bannerSlot");
+    if (!needs.length) {
+      slot.innerHTML =
+        '<div class="banner clear"><div class="banner-icon" style="background:#4b6827">' + icon('<polyline points="6 12.5 10 16.5 18 8"/>', '#e1ebd0') + '</div>' +
+        '<div class="banner-text"><p class="banner-head">A little room to breathe</p>' +
+        '<p class="banner-sub">No items need your input in this snapshot.</p></div></div>';
+      return;
+    }
+    var n = needs.length;
+    var head = n === 1 ? "One thing needs your attention" : n + " things need your attention";
+    var titles = needs.slice(0, 2).map(function(e){ return e.item.title; }).join(" · ");
+    if (n > 2) titles += " · +" + (n - 2) + " more";
+    slot.innerHTML =
+      '<div class="banner attention"><div class="banner-icon">' + I.exclYellow + '</div>' +
+      '<div class="banner-text"><p class="banner-head">' + esc(head) + '</p>' +
+      '<p class="banner-sub">' + esc(titles) + '</p></div>' +
+      '<button class="btn" id="reviewBtn" type="button">Review ' + n + " " + I.arrowR + "</button></div>";
+    $("reviewBtn").addEventListener("click", function(){
+      state.filter = "needs_you";
+      renderPills(); renderGroups();
+      $("mainCol").scrollIntoView({ block: "start" });
+    });
+  }
+
+  /* Filter pills */
+  function renderPills(){
+    var counts = { all: allItems.length };
+    allItems.forEach(function(e){ counts[e.item.status] = (counts[e.item.status] || 0) + 1; });
+    var html = "";
+    FILTER_ORDER.forEach(function(k){
+      if (k !== "all" && !counts[k]) return;
+      var label = k === "all" ? "All" : STATUS[k].label;
+      html += '<button class="pill' + (k === "needs_you" ? " needs" : "") + '" type="button" data-filter="' + k +
+        '" aria-pressed="' + (state.filter === k) + '">' + esc(label) +
+        ' <span class="count">' + (counts[k] || 0) + "</span></button>";
+    });
+    $("pills").innerHTML = html;
+    Array.prototype.forEach.call($("pills").querySelectorAll("[data-filter]"), function(b){
+      b.addEventListener("click", function(){
+        state.filter = b.getAttribute("data-filter");
+        renderPills(); renderGroups();
+      });
+    });
+  }
+
+  /* Groups */
+  function matches(e){
+    if (state.filter !== "all" && e.item.status !== state.filter) return false;
+    if (state.query) {
+      var q = state.query.toLowerCase();
+      var hay = (e.group.area + " " + e.item.title + " " + (e.item.summary || "") + " " + (e.item.detail || "")).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+  function renderGroups(){
+    var anyVisible = false;
+    var html = "";
+    data.groups.forEach(function(g){
+      var vis = (g.items || []).filter(function(it){ return matches({ group: g, item: it }); });
+      if (!vis.length) return;
+      anyVisible = true;
+      var tint = ["blue","green","peach","purple"].indexOf(g.tint) > -1 ? g.tint : "blue";
+      html += '<section class="group-card"><div class="group-head">' +
+        '<span class="icon-square tint-' + tint + '">' + (AREA_ICONS[g.area] || I.box) + "</span>" +
+        '<span class="group-name">' + esc(g.area) + "</span>" +
+        '<span class="group-count tint-' + tint + '">' + vis.length + "</span></div>";
+      vis.forEach(function(it){
+        html += '<button class="row" type="button" data-item="' + esc(it.id) + '">' +
+          '<span class="chev">' + I.chevR + "</span>" +
+          '<div class="row-title">' + esc(it.title) + "</div>" +
+          '<div class="row-summary">' + esc(it.summary || "") + "</div>" +
+          '<div class="row-meta">' + statusPill(it.status) +
+          '<span class="row-date">' + esc(it.date ? it.date : "No date set") + "</span></div></button>";
+      });
+      if (g.note) html += '<div class="group-note">' + esc(g.note) + "</div>";
+      html += "</section>";
+    });
+    $("groups").innerHTML = html;
+    $("emptyState").hidden = anyVisible;
+    $("groups").style.display = anyVisible ? "" : "none";
+    Array.prototype.forEach.call($("groups").querySelectorAll("[data-item]"), function(b){
+      b.addEventListener("click", function(){ openItem(b.getAttribute("data-item")); });
+    });
+  }
+
+  /* Today at a glance */
+  function renderGlance(){
+    var basics = Array.isArray(data.basics) ? data.basics : [];
+    var show = prefs.modules.todayAtAGlance && basics.length > 0;
+    $("glance").hidden = !show;
+    if (show) {
+      $("glanceChips").innerHTML = basics.map(function(b){
+        var t = typeof b === "string" ? b : (b.label ? b.label + (b.value ? ": " + b.value : "") : "");
+        return '<span class="chip">' + esc(t) + "</span>";
+      }).join("");
+    }
+  }
+
+  /* Right rail */
+  function railSectionVisible(){
+    var m = prefs.modules;
+    return {
+      forYou: m.forYou && Array.isArray(data.forYou) && data.forYou.length > 0,
+      comingUp: m.comingUp && !!data.agenda,
+      shared: m.shared,
+      smallPause: m.smallPause && !!data.crossword
+    };
+  }
+  function renderRail(){
+    var vis = railSectionVisible();
+    var html = "";
+    if (vis.forYou) {
+      html += '<section class="rail-card"><h3>For you</h3>';
+      data.forYou.forEach(function(f){
+        html += '<button class="fy-card" type="button" data-fy="' + esc(f.id || "") + '">' +
+          '<div class="fy-title">' + esc(f.title) + "</div>" +
+          (f.summary ? '<div class="fy-sum">' + esc(f.summary) + "</div>" : "") +
+          '<div class="fy-src">' + esc(f.source || "") + (f.updated ? " · " + esc(f.updated) : "") + "</div></button>";
+      });
+      html += "</section>";
+    }
+    if (vis.comingUp) {
+      var today = (data.agenda && data.agenda.today) || [];
+      var later = (data.agenda && data.agenda.later) || [];
+      html += '<section class="rail-card"><h3>Coming up</h3>';
+      if (!today.length) {
+        html += '<p class="rail-note">No events listed for today.</p>';
+      } else {
+        today.forEach(function(ev){
+          html += '<div class="event-today"><span class="event-line"></span><div>' +
+            '<div class="event-time">' + esc(ev.time || "") + "</div>" +
+            '<div class="event-title">' + esc(ev.title || "") + "</div>" +
+            (ev.detail ? '<div class="event-detail">' + esc(ev.detail) + "</div>" : "") + "</div></div>";
+        });
+      }
+      later.forEach(function(ev){
+        html += '<div class="event-later"><span class="date-tile"><span class="mon">' + esc(ev.month || "") +
+          '</span><span class="day">' + esc(ev.day || "") + '</span></span><div>' +
+          '<div class="event-title">' + esc(ev.title || "") + "</div>" +
+          (ev.detail ? '<div class="event-detail">' + esc(ev.detail) + "</div>" : "") + "</div></div>";
+      });
+      html += "</section>";
+    }
+    if (vis.shared) {
+      var shared = Array.isArray(data.shared) ? data.shared : [];
+      html += '<section class="rail-card"><h3>Shared with you</h3>';
+      if (!shared.length) {
+        html += '<p class="rail-note">Spaces shared with you can appear here.</p>';
+      } else {
+        shared.forEach(function(s){
+          html += '<div class="shared-row">' + I.users + "<span>" + esc(typeof s === "string" ? s : (s.title || "")) + "</span></div>";
+        });
+      }
+      html += "</section>";
+    }
+    if (vis.smallPause) {
+      html += '<section class="rail-card pause-card"><h3>A small pause</h3>' +
+        '<div class="cross-preview"><div class="cross-grid">' + previewCells() + "</div></div>" +
+        '<p class="pause-meta">4 × 4 · A minute for you</p>' +
+        '<button class="btn ink" id="playBtn" type="button">Play</button></section>';
+    }
+    $("rail").innerHTML = html;
+    var anyRail = vis.forYou || vis.comingUp || vis.shared || vis.smallPause;
+    $("rail").style.display = anyRail ? "" : "none";
+    $("layout").classList.toggle("no-rail", !anyRail);
+    var play = $("playBtn");
+    if (play) play.addEventListener("click", openCrossword);
+    Array.prototype.forEach.call($("rail").querySelectorAll("[data-fy]"), function(b){
+      b.addEventListener("click", function(){
+        var f = (data.forYou || []).filter(function(x){ return x.id === b.getAttribute("data-fy"); })[0];
+        if (f) openDetail({ area: "For you", title: f.title, summary: f.summary, status: f.status, date: f.date, detail: f.detail, source: f.source, sourceUrl: f.sourceUrl, request: f.request });
+      });
+    });
+  }
+  function cellNumbers(){
+    var grid = data.crossword.grid, nums = {};
+    for (var r = 0; r < grid.length; r++) {
+      for (var c = 0; c < grid[r].length; c++) {
+        var startsAcross = (c === 0);
+        var startsDown = (r === 0);
+        if (startsAcross) nums[r + "," + c] = r + 1;
+        if (startsDown && !nums[r + "," + c]) nums[r + "," + c] = c + 1;
+        if (startsDown && startsAcross) nums[r + "," + c] = 1;
+      }
+    }
+    /* Numbering follows the clue lists: across rows 1-4, down columns 1-4. */
+    var map = {};
+    for (var r2 = 0; r2 < grid.length; r2++) map[r2 + ",0"] = r2 + 1;
+    for (var c2 = 0; c2 < grid[0].length; c2++) if (!map["0," + c2]) map["0," + c2] = c2 + 1;
+    map["0,0"] = 1;
+    return map;
+  }
+  function previewCells(){
+    var grid = data.crossword.grid, nums = cellNumbers(), out = "";
+    for (var r = 0; r < grid.length; r++) {
+      for (var c = 0; c < grid[r].length; c++) {
+        out += '<span class="cross-cell">' + (nums[r + "," + c] ? '<span class="num">' + nums[r + "," + c] + "</span>" : "") + "</span>";
+      }
+    }
+    return out;
+  }
+
+  /* Dialog plumbing */
+  var overlay = $("overlay"), dialogContent = $("dialogContent"), lastFocus = null;
+  function openDialog(html){
+    lastFocus = document.activeElement;
+    dialogContent.innerHTML = html;
+    overlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+    var f = dialogContent.querySelector("input, textarea, button:not(.dialog-close)") || $("dialogClose");
+    if (f) f.focus();
+  }
+  function closeDialog(){
+    overlay.classList.remove("open");
+    dialogContent.innerHTML = "";
+    document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $("dialogClose").addEventListener("click", closeDialog);
+  overlay.addEventListener("click", function(e){ if (e.target === overlay) closeDialog(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && overlay.classList.contains("open")) closeDialog(); });
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+  function copyText(text, btn){
+    function done(){ toast("Copied. Paste it into Muse to continue."); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta); done();
+    }
+  }
+
+  /* Item detail dialog */
+  function openDetail(d){
+    var url = safeUrl(d.sourceUrl);
+    var html = '<p class="dialog-label">' + esc(d.area || "") + "</p>" +
+      '<h3 class="dialog-title">' + esc(d.title || "") + "</h3>" +
+      (d.summary ? '<p class="dialog-summary">' + esc(d.summary) + "</p>" : "") +
+      '<div class="dialog-meta">' + (d.status ? statusPill(d.status) : "") +
+      '<span class="d-date">Date · ' + esc(d.date ? d.date : "No date set") + "</span></div>" +
+      "<h4>The details</h4>" + '<p class="body">' + esc(d.detail || "") + "</p>";
+    if (d.source) {
+      html += "<h4>Source</h4>" + '<p class="body">' +
+        (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(d.source) + "</a>" : esc(d.source)) + "</p>";
+    }
+    if (d.request) {
+      html += '<div class="continue-box"><h4>Continue with Muse</h4>' +
+        '<textarea id="reqText" readonly>' + esc(d.request) + "</textarea>" +
+        '<button class="btn primary" id="copyBtn" type="button">Copy request</button>' +
+        '<p class="continue-hint">Copy this request, then paste it into your Muse chat.</p></div>';
+    }
+    openDialog(html);
+    var cb = $("copyBtn");
+    if (cb) cb.addEventListener("click", function(){ copyText($("reqText").value); });
+  }
+  function openItem(id){
+    var e = itemById[id]; if (!e) return;
+    var it = e.item;
+    openDetail({ area: e.group.area, title: it.title, summary: it.summary, status: it.status, date: it.date, detail: it.detail, source: it.source, sourceUrl: it.sourceUrl, request: it.request });
+  }
+
+  /* Crossword dialog */
+  var cwSel = { dir: "across", idx: 0 };
+  function openCrossword(){
+    var cw = data.crossword, nums = cellNumbers();
+    var saved = store.get("museDashCrossLetters") || {};
+    var board = "";
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 4; c++) {
+        var key = r + "," + c;
+        board += '<div class="cw-cell" data-r="' + r + '" data-c="' + c + '">' +
+          (nums[key] ? '<span class="num">' + nums[key] + "</span>" : "") +
+          '<input type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" data-r="' + r + '" data-c="' + c +
+          '" value="' + esc(saved[key] || "") + '" aria-label="Row ' + (r + 1) + " column " + (c + 1) + '" /></div>';
+      }
+    }
+    function clueList(list, dir){
+      return list.map(function(cl, i){
+        return '<button class="clue" type="button" data-dir="' + dir + '" data-idx="' + i + '"><b>' + esc(cl.n) + ".</b>" + esc(cl.clue) + "</button>";
+      }).join("");
+    }
+    openDialog(
+      '<p class="dialog-label">A small pause</p><h3 class="dialog-title">Mini crossword</h3>' +
+      '<div class="cw-wrap"><div class="cw-board" id="cwBoard">' + board + "</div>" +
+      '<div class="cw-clues"><div><h5>Across</h5>' + clueList(cw.across, "across") + "</div>" +
+      "<div><h5>Down</h5>" + clueList(cw.down, "down") + "</div></div>" +
+      '<p class="cw-msg" id="cwMsg"></p>' +
+      '<div class="cw-actions"><button class="btn primary" id="cwCheck" type="button">Check answers</button>' +
+      '<button class="btn" id="cwClear" type="button">Clear puzzle</button></div></div>'
+    );
+    var inputs = Array.prototype.slice.call(dialogContent.querySelectorAll(".cw-cell input"));
+    function highlight(){
+      inputs.forEach(function(inp){
+        var r = +inp.getAttribute("data-r"), c = +inp.getAttribute("data-c");
+        var on = cwSel.dir === "across" ? r === cwSel.idx : c === cwSel.idx;
+        inp.parentNode.classList.toggle("hl", on);
+      });
+      Array.prototype.forEach.call(dialogContent.querySelectorAll(".clue"), function(cl){
+        cl.classList.toggle("active", cl.getAttribute("data-dir") === cwSel.dir && +cl.getAttribute("data-idx") === cwSel.idx);
+      });
+    }
+    function persist(){
+      var out = {};
+      inputs.forEach(function(inp){
+        if (inp.value) out[inp.getAttribute("data-r") + "," + inp.getAttribute("data-c")] = inp.value.toUpperCase();
+      });
+      store.set("museDashCrossLetters", out);
+    }
+    inputs.forEach(function(inp){
+      inp.addEventListener("focus", function(){
+        var r = +inp.getAttribute("data-r"), c = +inp.getAttribute("data-c");
+        if (cwSel.dir === "across") cwSel.idx = r; else cwSel.idx = c;
+        highlight();
+      });
+      inp.addEventListener("click", function(){
+        var r = +inp.getAttribute("data-r"), c = +inp.getAttribute("data-c");
+        var sameLine = cwSel.dir === "across" ? cwSel.idx === r : cwSel.idx === c;
+        if (document.activeElement === inp && !sameLine) { /* focus handler already set line */ }
+        highlight();
+      });
+      inp.addEventListener("input", function(){
+        inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 1);
+        inp.parentNode.classList.remove("wrong");
+        persist();
+        if (inp.value) {
+          var r = +inp.getAttribute("data-r"), c = +inp.getAttribute("data-c");
+          var nr = cwSel.dir === "across" ? r : Math.min(3, r + 1);
+          var nc = cwSel.dir === "across" ? Math.min(3, c + 1) : c;
+          var next = inputs.filter(function(x){ return +x.getAttribute("data-r") === nr && +x.getAttribute("data-c") === nc; })[0];
+          if (next && next !== inp) next.focus();
+        }
+      });
+      inp.addEventListener("keydown", function(e){
+        var r = +inp.getAttribute("data-r"), c = +inp.getAttribute("data-c"), t = null;
+        if (e.key === "Backspace" && !inp.value) {
+          var pr = cwSel.dir === "across" ? r : Math.max(0, r - 1);
+          var pc = cwSel.dir === "across" ? Math.max(0, c - 1) : c;
+          t = inputs.filter(function(x){ return +x.getAttribute("data-r") === pr && +x.getAttribute("data-c") === pc; })[0];
+        } else if (e.key === "ArrowRight") t = inputs.filter(function(x){ return +x.getAttribute("data-r") === r && +x.getAttribute("data-c") === Math.min(3, c + 1); })[0];
+        else if (e.key === "ArrowLeft") t = inputs.filter(function(x){ return +x.getAttribute("data-r") === r && +x.getAttribute("data-c") === Math.max(0, c - 1); })[0];
+        else if (e.key === "ArrowDown") t = inputs.filter(function(x){ return +x.getAttribute("data-r") === Math.min(3, r + 1) && +x.getAttribute("data-c") === c; })[0];
+        else if (e.key === "ArrowUp") t = inputs.filter(function(x){ return +x.getAttribute("data-r") === Math.max(0, r - 1) && +x.getAttribute("data-c") === c; })[0];
+        if (t) { e.preventDefault(); t.focus(); }
+      });
+    });
+    Array.prototype.forEach.call(dialogContent.querySelectorAll(".clue"), function(cl){
+      cl.addEventListener("click", function(){
+        cwSel.dir = cl.getAttribute("data-dir");
+        cwSel.idx = +cl.getAttribute("data-idx");
+        highlight();
+        var first = inputs.filter(function(x){
+          return cwSel.dir === "across" ? +x.getAttribute("data-r") === cwSel.idx && +x.getAttribute("data-c") === 0
+                                        : +x.getAttribute("data-c") === cwSel.idx && +x.getAttribute("data-r") === 0;
+        })[0];
+        if (first) first.focus();
+      });
+    });
+    $("cwCheck").addEventListener("click", function(){
+      var wrong = 0, filled = 0;
+      inputs.forEach(function(inp){
+        var r = +inp.getAttribute("data-r"), c = +inp.getAttribute("data-c");
+        var good = inp.value && inp.value.toUpperCase() === cw.grid[r][c];
+        if (inp.value) filled++;
+        inp.parentNode.classList.toggle("wrong", !!inp.value && !good);
+        if (!good) wrong++;
+      });
+      $("cwMsg").textContent = wrong === 0 ? "Every letter is right. Nicely done."
+        : filled === 0 ? "No letters yet. Pick a clue and start typing."
+        : "A few squares still need another look.";
+    });
+    $("cwClear").addEventListener("click", function(){
+      inputs.forEach(function(inp){ inp.value = ""; inp.parentNode.classList.remove("wrong"); });
+      store.del("museDashCrossLetters");
+      $("cwMsg").textContent = "";
+    });
+    cwSel = { dir: "across", idx: 0 };
+    highlight();
+  }
+
+  /* Customize dialog */
+  function applyPrefs(){
+    document.body.classList.toggle("compact", prefs.layout === "compact");
+    renderRail();
+    renderGlance();
+  }
+  function openCustomize(){
+    var m = prefs.modules;
+    function row(key, label){
+      return '<label class="switch-row"><span>' + label + '</span><input type="checkbox" data-mod="' + key + '"' +
+        (m[key] ? " checked" : "") + ' /><span class="switch" aria-hidden="true"></span></label>';
+    }
+    openDialog(
+      '<p class="cust-label">Make room for your day</p>' +
+      '<h3 class="dialog-title">A dashboard that fits you.</h3>' +
+      "<h4>Layout</h4>" +
+      '<div class="seg" role="group" aria-label="Layout density">' +
+      '<button type="button" data-layout="comfortable" aria-pressed="' + (prefs.layout === "comfortable") + '">Comfortable</button>' +
+      '<button type="button" data-layout="compact" aria-pressed="' + (prefs.layout === "compact") + '">Compact</button></div>' +
+      "<h4>Sections</h4>" +
+      row("forYou", "For you") + row("comingUp", "Coming up") + row("todayAtAGlance", "Today at a glance") +
+      row("shared", "Shared with you") + row("smallPause", "A small pause") +
+      '<div class="cust-actions"><button class="btn" id="custReset" type="button">Reset layout</button>' +
+      '<span class="spacer"></span><button class="btn primary" id="custDone" type="button">Done</button></div>'
+    );
+    Array.prototype.forEach.call(dialogContent.querySelectorAll("[data-layout]"), function(b){
+      b.addEventListener("click", function(){
+        prefs.layout = b.getAttribute("data-layout");
+        store.set("museDashPrefs", prefs);
+        Array.prototype.forEach.call(dialogContent.querySelectorAll("[data-layout]"), function(x){
+          x.setAttribute("aria-pressed", x.getAttribute("data-layout") === prefs.layout);
+        });
+        applyPrefs();
+      });
+    });
+    Array.prototype.forEach.call(dialogContent.querySelectorAll("[data-mod]"), function(cb){
+      cb.addEventListener("change", function(){
+        prefs.modules[cb.getAttribute("data-mod")] = cb.checked;
+        store.set("museDashPrefs", prefs);
+        applyPrefs();
+      });
+    });
+    $("custReset").addEventListener("click", function(){
+      prefs = JSON.parse(JSON.stringify(defaultPrefs));
+      store.set("museDashPrefs", prefs);
+      applyPrefs();
+      closeDialog();
+      openCustomize();
+    });
+    $("custDone").addEventListener("click", closeDialog);
+  }
+  $("customizeBtn").addEventListener("click", openCustomize);
+
+  /* Search */
+  var filtersBar = $("filtersBar"), searchField = $("searchField"), searchInput = $("searchInput");
+  $("searchBtn").addEventListener("click", function(){
+    filtersBar.classList.add("searching");
+    searchField.classList.add("open");
+    searchInput.focus();
+  });
+  function closeSearch(){
+    filtersBar.classList.remove("searching");
+    searchField.classList.remove("open");
+    searchInput.value = "";
+    state.query = "";
+    renderGroups();
+    $("searchBtn").focus();
+  }
+  $("searchClose").addEventListener("click", closeSearch);
+  searchInput.addEventListener("input", function(){
+    state.query = searchInput.value.trim();
+    renderGroups();
+  });
+  searchInput.addEventListener("keydown", function(e){ if (e.key === "Escape") { e.stopPropagation(); closeSearch(); } });
+  $("showAllBtn").addEventListener("click", function(){
+    state.filter = "all";
+    if (state.query) closeSearch();
+    renderPills(); renderGroups();
+  });
+
+  /* Initial render */
+  renderBanner();
+  renderPills();
+  renderGroups();
+  applyPrefs();
+})();
+    </script>
+  </body>
+</html>
